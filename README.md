@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/typed-mypy%20strict-2ea44f?style=flat-square&logo=python&logoColor=white" alt="mypy strict">
   <img src="https://img.shields.io/badge/lint-ruff-261230?style=flat-square&logo=ruff&logoColor=white" alt="ruff">
-  <img src="https://img.shields.io/badge/tests-57%20passing-2ea44f?style=flat-square&logo=pytest&logoColor=white" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-62%20passing-2ea44f?style=flat-square&logo=pytest&logoColor=white" alt="Tests">
   <a href="https://t.me/viprasol_help"><img src="https://img.shields.io/badge/Telegram-support-26A5E4?style=flat-square&logo=telegram&logoColor=white" alt="Telegram"></a>
   <a href="https://github.com/Viprasol-Tech/crypto-trading-bot/stargazers"><img src="https://img.shields.io/github/stars/Viprasol-Tech/crypto-trading-bot?style=flat-square&logo=github" alt="Stars"></a>
 </p>
@@ -42,7 +42,7 @@
 - **Pluggable architecture** — strategies are pure `price in -> orders out`; the `Exchange` interface lets you bring Binance, Coinbase, Kraken, etc.
 - **Typed config** — `pydantic` `BotConfig` validates symbol, cash, costs, and strategy params; a registry drives the CLI.
 - **Rich CLI** — `version`, `strategies`, `demo`, `backtest` (with `--json`), and `compare` (ranks every strategy on the same series).
-- **Modern tooling** — ruff, mypy (strict), 57 pytest tests, GitHub Actions CI.
+- **Modern tooling** — ruff, mypy (strict), 62 pytest tests, GitHub Actions CI.
 
 ## Quickstart
 

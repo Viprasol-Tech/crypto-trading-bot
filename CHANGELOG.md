@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Breakout and mean-reversion lost track of their position when an order was
+  rejected.** Both flipped their long/flat flag when they *sent* an order, so a
+  rejected buy left them "holding" and they never traded again, and a rejected
+  sell left them "flat" while the coins were still held (the next signal bought a
+  second lot). The state is now confirmed from the exchange's base balance on the
+  next tick (`LongFlatTracker`): a buy counts only if the balance rose, a sell only
+  if it fell, so a rejected order is retried on the next signal. Momentum, DCA and
+  grid keep no such flag and were not affected.
+
 ## [0.2.0] - 2026-06-06
 
 ### Added

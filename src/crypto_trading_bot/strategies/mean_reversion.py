@@ -12,11 +12,14 @@ from __future__ import annotations
 from crypto_trading_bot.exchanges.base import Exchange
 from crypto_trading_bot.indicators import RSI
 from crypto_trading_bot.models import Order, Side
-from crypto_trading_bot.strategies.base import Strategy
+from crypto_trading_bot.strategies.base import LongFlatTracker, Strategy
 
 
 class MeanReversionStrategy(Strategy):
     """RSI oversold/overbought reversion.
+
+    The long/flat state is confirmed from the exchange's base balance on the
+    next tick, so a rejected buy or sell is retried on the next signal.
 
     Args:
         period: RSI lookback period.
@@ -42,17 +45,18 @@ class MeanReversionStrategy(Strategy):
         self.overbought = overbought
         self.quantity = quantity
         self._rsi = RSI(period)
-        self._holding = False
+        self._position = LongFlatTracker()
 
     def on_price(self, symbol: str, price: float, exchange: Exchange) -> list[Order]:
+        held = exchange.balance(symbol.split("/")[0])
+        self._position.confirm(held)
         rsi = self._rsi.update(price)
         if rsi is None:
             return []
-        base = symbol.split("/")[0]
-        if rsi <= self.oversold and not self._holding:
-            self._holding = True
+        if rsi <= self.oversold and not self._position.holding:
+            self._position.sent(Side.BUY, held)
             return [Order(symbol, Side.BUY, self.quantity, price)]
-        if rsi >= self.overbought and self._holding and exchange.balance(base) >= self.quantity:
-            self._holding = False
+        if rsi >= self.overbought and self._position.holding and held >= self.quantity:
+            self._position.sent(Side.SELL, held)
             return [Order(symbol, Side.SELL, self.quantity, price)]
         return []

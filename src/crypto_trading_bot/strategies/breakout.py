@@ -12,11 +12,15 @@ from __future__ import annotations
 from crypto_trading_bot.exchanges.base import Exchange
 from crypto_trading_bot.indicators import RollingExtrema
 from crypto_trading_bot.models import Order, Side
-from crypto_trading_bot.strategies.base import Strategy
+from crypto_trading_bot.strategies.base import LongFlatTracker, Strategy
 
 
 class BreakoutStrategy(Strategy):
     """Donchian-channel breakout.
+
+    The long/flat state is confirmed from the exchange's base balance on the
+    next tick, so a rejected buy is retried on the next breakout and a rejected
+    sell on the next breakdown.
 
     Args:
         entry_period: Lookback for the entry (upper) channel.
@@ -36,7 +40,7 @@ class BreakoutStrategy(Strategy):
         self.quantity = quantity
         self._entry = RollingExtrema(entry_period)
         self._exit = RollingExtrema(exit_period)
-        self._holding = False
+        self._position = LongFlatTracker()
 
     def on_price(self, symbol: str, price: float, exchange: Exchange) -> list[Order]:
         entry_high = self._entry.high if self._entry.ready else None
@@ -45,16 +49,17 @@ class BreakoutStrategy(Strategy):
         # compared against the trailing window, not against itself.
         self._entry.update(price)
         self._exit.update(price)
-        base = symbol.split("/")[0]
-        if not self._holding and entry_high is not None and price > entry_high:
-            self._holding = True
+        held = exchange.balance(symbol.split("/")[0])
+        self._position.confirm(held)
+        if not self._position.holding and entry_high is not None and price > entry_high:
+            self._position.sent(Side.BUY, held)
             return [Order(symbol, Side.BUY, self.quantity, price)]
         if (
-            self._holding
+            self._position.holding
             and exit_low is not None
             and price < exit_low
-            and exchange.balance(base) >= self.quantity
+            and held >= self.quantity
         ):
-            self._holding = False
+            self._position.sent(Side.SELL, held)
             return [Order(symbol, Side.SELL, self.quantity, price)]
         return []
